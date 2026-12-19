@@ -1,0 +1,97 @@
+// V4 uses the CL_QUALITY=0 cached layout. The sign tag also covers
+// untiled proxies whose specular highlights must stop at the waterline.
+float2 uv=(floor(Row+.5)*float2(16,1)+.5)*float2(1./1024.,1./64.);
+float2 du=float2(1./1024.,0);
+float4 meta=Texture2DSampleLevel(Table,TableSampler,uv,0);
+float3 colorCL=meta.rgb;
+float day=saturate(Climate.x);
+float3 vCL=f.unit3(Eye);
+#if CL_SLOT_COUNT > 0
+float wet=saturate(Climate.y);
+float4 aux=Texture2DSampleLevel(Table,TableSampler,uv+du,0);
+bool mapped=meta.w<0;
+bool paved=mapped || meta.w>=8;
+float addressCL=floor((-1-meta.w)*.5);
+float kind=mapped?(-1-meta.w-2*addressCL):(paved?meta.w-8:meta.w);
+float4 maskCL=1;
+float2 xyCL=saturate((P.xy-aux.xy)*aux.zw+.5);
+[branch] if(mapped) {
+    float2 baseCL=float2(frac(addressCL/16.),floor(addressCL/16.)/16.);
+    maskCL=Texture2DSampleLevel(Fine,FineSampler,baseCL+(xyCL*15+.5)/256.,0);
+}
+if(kind>4.5) kind=0;
+float3 skyCL=0;
+bool groundCL=kind<1.5;
+float3 m,nCL=N;
+float3 albedo=f.pigment(P,meta.rgb,kind);
+float coverCL=1, sheenCL=1, rippleCL=.105;
+[branch] if(groundCL) {
+    float4 bigCL=Texture2DSampleLevel(Water,WaterSampler,P.xy/12.8,0);
+    float4 fineCL=Texture2DSampleLevel(Water,WaterSampler,P.xy/1.28,0);
+    float fadeCL=saturate(1.16-dot(P-Cam,P-Cam)*.0075);
+    float3 wCL=f.waterProfile(bigCL.r,fineCL.r,fineCL.a,wet)*step(.96,N.z);
+    m=f.waterFinish(wCL,kind);
+    coverCL=wCL.x;
+    sheenCL=f.waterSheen(wCL,kind);
+    rippleCL=.77;
+    if(N.z>=.96) nCL=f.waterNormal(bigCL.rgb,fineCL.rgb,wCL,fadeCL);
+    skyCL=f.waterSky(wCL,nCL,day);
+    if(kind<.5) albedo*=f.aggregateTint(wCL,bigCL.a,fineCL.a,fadeCL);
+} else m=f.finishAt(P,max(1.5,kind),0);
+float3 diff=albedo*m.z;
+float3 fres=f.fresnelTint(m,albedo,dot(nCL,vCL))*sheenCL;
+float3 rayCL=f.mirrorDir(nCL,vCL);
+float3 textRay=lerp(f.mirrorDir(N,vCL),rayCL,rippleCL);
+float4 fieldCL=aux;
+[branch] if(paved)
+    fieldCL=Texture2DSampleLevel(Paving,PavingSampler,float2(P.x*.5+2.5,P.y+8.5)/float2(35,17),0);
+colorCL=f.environmentLit(nCL,rayCL,m,fres,diff,day,fieldCL.a)+diff*fieldCL.rgb+skyCL;
+float3 specCL=0;
+float detail=groundCL?1:f.detailWeight(m.x);
+[unroll] for(int j=0;j<CL_SLOT_COUNT;j++) {
+    float2 u=uv+du*(2+3*j);
+    float4 pr=Texture2DSampleLevel(Table,TableSampler,u,0);
+    float4 ar=Texture2DSampleLevel(Table,TableSampler,u+du,0);
+    float4 e=Texture2DSampleLevel(Table,TableSampler,u+2*du,0);
+    float vis=maskCL[j];
+    if(e.w<0 || pr.w<0) vis*=coverCL;
+    [branch] if(paved && vis==0) continue;
+    float3 d=pr.xyz-P;
+    float scaleCL=pr.w<0?1-detail*.84:1;
+    [branch] if(pr.w<0 && pr.w>=-18) {
+        float4 upCL;
+#if CL_SLOT_COUNT == 4
+        if(j>=2) {
+            float2 faceUV=(ar.xy*float2(16,1)+.5)*float2(1./1024.,1./64.);
+            upCL=float4(Texture2DSampleLevel(Table,TableSampler,faceUV+du*3,0).xyz,ar.z);
+            ar.xyz=Texture2DSampleLevel(Table,TableSampler,faceUV+du*2,0).xyz;
+        } else
+#endif
+        upCL=Texture2DSampleLevel(Table,TableSampler,uv+du*(14+j),0);
+        float3 q=f.cardPoint(d,textRay,ar.xyz,upCL.xyz);
+        [branch] if(q.z*vis*detail>0) {
+            float2 imageUV=f.posterUV(-pr.w-1,q.x,q.y).xy;
+            float a=f.sq(saturate(1-dot(d,d)/max(.01,ar.w*ar.w)));
+            float power=2.55*detail*vis*q.z*max(e.r,max(e.g,e.b))*a;
+            specCL+=Texture2DSampleLevel(Posters,PostersSampler,imageUV,0).rgb*power;
+        }
+        pr.w=pr.w<=-17?1.38:.568;
+        ar.xyz=upCL.xyz*upCL.w;
+    }
+    if(pr.w<-18) pr.w=pr.w==-19?.568:1.38;
+    float lambert=paved?0:f.diffuseAt(d,nCL,ar.xyz,ar.w);
+    float hiCL=f.specAt(d,nCL,rayCL,m.x,ar.xyz,pr.w,ar.w);
+    specCL+=e.rgb*(hiCL*scaleCL*vis);
+    colorCL+=diff*(e.rgb*lambert);
+}
+colorCL+=fres*specCL;
+#else
+[branch] if(meta.w>=16) {
+    float3 rel=P-Texture2DSampleLevel(Table,TableSampler,uv+du,0).xyz;
+    float3 R=Texture2DSampleLevel(Table,TableSampler,uv+du*2,0).xyz;
+    float3 U=Texture2DSampleLevel(Table,TableSampler,uv+du*3,0).xyz;
+    float3 q=f.posterUV(meta.w-16,.5+dot(rel,R),.5-dot(rel,U));
+    colorCL*=Texture2DSampleLevel(Posters,PostersSampler,q.xy,0).rgb;
+} else if(meta.w>5.5) return f.compressCL(f.skyAt(-vCL,day),Climate.z);
+#endif
+return f.compressCL(f.haze(colorCL,P-Cam,day),Climate.z);

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星川街区 V4 · 雨后路面</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e16;color:#e5edf6;font:16px/1.55 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1440px;padding:clamp(12px,2.1vw,32px);margin:auto}
+header,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin:0 0 16px}
+h1{font-weight:550;font-size:clamp(18px,2.4vw,30px);margin:0}
+small{color:#acc0d6;font-size:13px;letter-spacing:.03em}
+button,select{color:inherit;background:#131d2d;border:1px solid #34455c;border-radius:7px;font:inherit;padding:9px 13px;min-height:44px;cursor:pointer}
+select{max-width:100%}
+button:hover,select:hover{border-color:#5ce8df}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #5ce8df;outline-offset:2px}
+button[aria-pressed=true]{background:#88ebe4;color:#071a27;border-color:#88ebe4}
+nav{margin:0 0 12px;gap:8px}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;cursor:ew-resize;touch-action:pan-y;user-select:none}
+figure img{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#rule{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #032538;pointer-events:none}
+.legend{justify-content:space-between;margin-top:10px;gap:6px;font-size:14px}
+input{display:block;width:100%;height:35px;margin:0;accent-color:#76e6e3;cursor:ew-resize}
+a{color:#93ebe9;text-underline-offset:4px}
+p{margin:5px 0 18px;color:#c6d4e2}
+@media(max-width:550px){nav label{width:100%}select{width:100%}button{flex:1;padding:8px;font-size:14px}.legend{font-size:12px}}
+h2{font-size:18px;font-weight:550;margin:0 0 8px}#measure{border-top:1px solid #263348;padding-top:14px}
+#readings{font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+#readings article{background:#141f2f;padding:12px 16px;flex:1 1 310px;border-radius:8px}
+#readings strong{font-weight:550;font-size:20px;color:#83eee1}
+#readings a{font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>星川街区 · 雨后路面</h1><small>CityLight V4　/　C++ 离线参考图</small></header>
+<nav aria-label="镜头和对照方式">
+<label><select id="scene" aria-label="选择场景"></select></label>
+<button type="button" data-at="100">左图</button>
+<button type="button" data-at="50">左右对照</button>
+<button type="button" data-at="0">右图</button>
+</nav>
+<figure id="frame" aria-label="拖动以改变左右图像占比">
+<img id="right" alt="右图">
+<img id="left" alt="左图">
+<div id="rule"></div>
+</figure>
+<div class="legend"><a id="openL"></a><a id="openR"></a></div>
+<input type="range" min="0" max="100" value="50" id="wipe" aria-label="左图占比">
+<p id="caption" aria-live="polite"></p>
+<section aria-label="GPU 实测" id="measure">
+<h2>同机位 GPU 耗时</h2>
+<div id="readings"></div>
+<small id="method"></small><br>
+<small>两版使用同一份几何、光源和遮挡数据。只计接收面绘制，不含几何生成、发光面、上传或 UE 整帧。<br><a href="gpu.csv">GPU 耗时明细</a>　<a href="gpu_check.csv">显卡回读验证</a>　<a href="checks.txt">水线外反光检查</a>　<a href="../../V4.md">技术说明</a></small>
+</section>
+</main>
+<script>
+"use strict";
+const data=__TIMES__;
+const views=[
+["倾斜广告牌 · 多处积水","tilted","对照青色文字和右侧海浪。水洼之间保留了粗糙的干地，文字应在边界处中断。"],
+["街景 · 全干","dry","观察车辆与镜头之间的路面。全干时去掉广告亮斑和图案，保留光源对路面的照明。"],
+["街景 · 局部积水","patch","左侧青色招牌的倒影落入两个水坑。中间的沥青只保留灯光的色调。"],
+["街景 · 水位升高","street","同一条道路上，低洼处逐渐连通，高处仍能看到颗粒。水面也会覆盖车道线。"],
+["路面近景 · 局部积水","pools","观察水边的细小分叉、湿润过渡和左侧断开的文字。"],
+["倒影重叠 · 水纹近景","detail","青色文字和粉色日落使用相同的水面法线和边界。底部可见细小的雨滴波纹。"],
+["细杆遮挡 · 多处积水","posts","水面反射仍然乘以原有的细杆可见度。"],
+["四层叠加 · 四灯","four","同一处积水最多叠加四层，水线外四层一并关闭。"],
+...["patch","pools","street","tilted","detail"].map((k,i)=>["水区分布 · "+["街景局部","路面近景","街景高水位","倾斜广告牌","双层倒影"][i],k,"左图青色表示水面，棕色表示潮湿但未积水，深灰表示干地，黑色表示其他物体。不同颜色之间的过渡是混合覆盖。右图为对应的 V4 输出。",true])
+];
+const el=id=>document.getElementById(id);
+const scene=el("scene"), range=el("wipe"), frame=el("frame");
+views.forEach((v,i)=>scene.add(new Option(v[0],i)));
+function show(){
+ const [name,key,text,mask]=views[+scene.value];
+ const l=key+(mask?"-mask":"-v3"),r=key+"-v4";
+ const a=mask?"V4 水区分布":"V3 优化版",b="V4 积水材质";
+ const d=data.find(t=>t.scene===key);
+ const delta=Number(d.median_delta_pct);
+ const signed=v=>(v>0?"+":"")+Number(v).toFixed(1)+"%";
+ const prefix="GPU/"+key;
+ el("readings").innerHTML='<article>双版本耗时中位数<br><strong>V3 '+Number(d.v3_ms).toFixed(4)+' → V4 '+Number(d.v4_ms).toFixed(4)+' ms</strong><br><a href="'+prefix+'-v3.png">V3 回读</a>　<a href="'+prefix+'-v4.png">V4 回读</a></article>'+
+ '<article>逐组耗时变化中位数<br><strong>'+signed(delta)+'</strong>　P10 到 P90 为 '+signed(d.p10_pct)+' 至 '+signed(d.p90_pct)+'<br><a href="'+prefix+'.json">原始记录</a></article>';
+ const extra=d.runs.map((r,i)=>'<a href="'+r.name+'/'+key+'.json">第 '+(i+1)+' 轮</a>　'+signed(r.median_delta_pct)+'　P10 到 P90 为 '+signed(r.p10_pct)+' 至 '+signed(r.p90_pct)).join('<br>');
+ if(extra) el("readings").innerHTML='<article>三轮耗时变化中位数<br><strong>'+signed(d.median_all)+'</strong><br>'+extra+'</article>'+el("readings").innerHTML.replace("双版本耗时中位数","第 3 轮耗时中位数").replace("逐组耗时变化中位数","第 3 轮变化中位数");
+ el("method").textContent=d.device+" · "+d.resolution+" · D3D11 硬件时间戳 · 本次 "+d.blocks+" 组，每组交换绘制顺序后取均值。";
+ el("left").src=el("openL").href=l+".png";
+ el("right").src=el("openR").href=r+".png";
+ el("openL").textContent="左 · "+a;
+ el("openR").textContent="右 · "+b;
+ el("left").alt=name+" / "+a;
+ el("right").alt=name+" / "+b;
+ el("caption").textContent="湿度 "+Number(d.wet).toFixed(1)+"　·　K="+d.k+"　 "+text;
+}
+function wipe(p){
+ range.value=Math.max(0,Math.min(100,Math.round(p)));
+ const x=+range.value;
+ el("left").style.clipPath="inset(0 "+(100-x)+"% 0 0)";
+ el("rule").style.left=x+"%";
+ el("rule").hidden=x===0||x===100;
+ range.setAttribute("aria-valuetext","左图 "+x+"%");
+ document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(x===+b.dataset.at)));
+}
+function scrub(e){
+ const box=frame.getBoundingClientRect();
+ wipe(100*(e.clientX-box.left)/box.width);
+}
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);scrub(e)};
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))scrub(e)};
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>wipe(+b.dataset.at));
+range.oninput=()=>wipe(+range.value);
+scene.onchange=show;
+show();wipe(50);
+</script>
+</body>
+</html>

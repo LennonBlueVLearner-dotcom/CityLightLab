@@ -1,0 +1,15 @@
+V2 ps_5_0 / K=0, 3464 bytes, 3 sample_l; Approximately 81 instruction slots used
+V2 ps_5_0 / K=1, 11148 bytes, 7 sample_l; Approximately 329 instruction slots used
+V2 ps_5_0 / K=2, 15684 bytes, 10 sample_l; Approximately 478 instruction slots used
+V2 ps_5_0 / K=4, 24880 bytes, 16 sample_l; Approximately 786 instruction slots used
+V3-full ps_5_0 / K=0, 3656 bytes, 5 sample_l; Approximately 85 instruction slots used
+V3-full ps_5_0 / K=1, 11984 bytes, 9 sample_l; Approximately 348 instruction slots used
+V3-full ps_5_0 / K=2, 17396 bytes, 14 sample_l; Approximately 526 instruction slots used
+V3-full ps_5_0 / K=4, 28384 bytes, 26 sample_l; Approximately 886 instruction slots used
+V3-fast ps_5_0 / K=0, 3656 bytes, 5 sample_l; Approximately 85 instruction slots used
+V3-fast ps_5_0 / K=1, 11204 bytes, 9 sample_l; Approximately 321 instruction slots used
+V3-fast ps_5_0 / K=2, 15836 bytes, 14 sample_l; Approximately 472 instruction slots used
+V3-fast ps_5_0 / K=4, 25264 bytes, 26 sample_l; Approximately 778 instruction slots used
+V4-fast ps_5_0 / K=1, 13052 bytes, 11 sample_l; Approximately 382 instruction slots used
+V4-fast ps_5_0 / K=2, 18012 bytes, 16 sample_l; Approximately 549 instruction slots used
+V4-fast ps_5_0 / K=4, 28296 bytes, 30 sample_l; Approximately 885 instruction slots used

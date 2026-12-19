@@ -1,0 +1,13 @@
+blocks=2027 receivers=1033 lights=64
+K=1 policy=0 0.5400 ms/update (200 iterations)
+K=1 policy=1 0.7250 ms/update (200 iterations)
+K=1 policy=2 1.6750 ms/update (200 iterations)
+K=1 policy=3 1.4350 ms/update (200 iterations)
+K=2 policy=0 0.7300 ms/update (200 iterations)
+K=2 policy=1 1.3000 ms/update (200 iterations)
+K=2 policy=2 3.0650 ms/update (200 iterations)
+K=2 policy=3 2.0150 ms/update (200 iterations)
+K=4 policy=0 0.8100 ms/update (200 iterations)
+K=4 policy=1 1.4350 ms/update (200 iterations)
+K=4 policy=2 2.0000 ms/update (200 iterations)
+K=4 policy=3 1.0800 ms/update (200 iterations)

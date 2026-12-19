@@ -1,0 +1,5 @@
+History bytes=172044  receiver rows=16 texels  GPU history images=0
+K=1  Hz=15  fractional slots=365  settle updates=40
+K=2  Hz=24  fractional slots=580  settle updates=61
+K=4  Hz=60  fractional slots=796  settle updates=150
+Stability: 30 checks, 0 failures

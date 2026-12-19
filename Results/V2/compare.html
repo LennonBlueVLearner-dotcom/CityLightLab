@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星川街区 · 光照对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e16;color:#e5edf6;font:16px/1.55 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1440px;padding:clamp(12px,2.1vw,32px);margin:auto}
+header,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin:0 0 16px}
+h1{font-weight:550;font-size:clamp(18px,2.4vw,30px);margin:0}
+small{color:#acc0d6;font-size:13px;letter-spacing:.03em}
+button,select{color:inherit;background:#131d2d;border:1px solid #34455c;border-radius:7px;font:inherit;padding:9px 13px;min-height:44px;cursor:pointer}
+select{max-width:100%}
+button:hover,select:hover{border-color:#5ce8df}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #5ce8df;outline-offset:2px}
+button[aria-pressed=true]{background:#88ebe4;color:#071a27;border-color:#88ebe4}
+nav{margin:0 0 12px;gap:8px}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;cursor:ew-resize;touch-action:pan-y;user-select:none}
+figure img{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#rule{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #032538;pointer-events:none}
+.legend{justify-content:space-between;margin-top:10px;gap:6px;font-size:14px}
+input{display:block;width:100%;height:35px;margin:0;accent-color:#76e6e3;cursor:ew-resize}
+a{color:#93ebe9;text-underline-offset:4px}
+p{margin:5px 0 18px;color:#c6d4e2}
+@media(max-width:550px){nav label{width:100%}select{width:100%}button{flex:1;padding:8px;font-size:14px}.legend{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>星川街区 · 灯光与倒影</h1><small>CityLight V2　/　CPU 离线参考图　1440 × 810</small></header>
+<nav aria-label="镜头和对照方式">
+<label><select id="scene" aria-label="选择场景"></select></label>
+<button type="button" data-at="100">左图</button>
+<button type="button" data-at="50">左右对照</button>
+<button type="button" data-at="0">右图</button>
+</nav>
+<figure id="frame" aria-label="拖动以改变左右图像占比">
+<img id="right" alt="右图">
+<img id="left" alt="左图">
+<div id="rule"></div>
+</figure>
+<div class="legend"><a id="openL"></a><a id="openR"></a></div>
+<input type="range" min="0" max="100" value="50" id="wipe" aria-label="左图占比">
+<p id="caption" aria-live="polite"></p>
+<small>所有配对保持机位、曝光、车位和路面湿度一致。K 表示每块逐像素求值的局部光源数上限。阴影和广告牌平面经过简化。此处未测量手机帧率。</small>
+</main>
+<script>
+"use strict";
+const views=[
+["街道全景","street-before","street-after","关闭三项","开启三项","两图使用相同的新版招牌正面和两灯预算。观察车下漏光、积水中的字形和路面分块。"],
+["16 块多彩图案","wall-before","wall-after","仅色光","图案倒影","每组八幅共用一个发光平面。每个反射像素最多读取一次广告图集。"],
+["挡板遮挡","screen-before","screen-after","关闭遮挡","开启遮挡","两幅图都有金属挡板。观察左侧挡板下方被截断的反光。四角插值会留下较宽的过渡。"],
+["路面接缝","seam-before","seam-after","独立分块","共享照度","此处关闭图案和遮挡，只比较接缝处理。观察左下蓝色高光的下边缘和右下粉色区域。"],
+["文字 · 星川","letters-before","letters-after","蓝色高光","汉字倒影","只切换图案反射。招牌在镜头之外，反射位置由世界空间的牌面决定。"],
+["图案 · 日落 07","sunset-before","sunset-after","粉色高光","多色倒影","只切换图案反射。观察太阳、山形、数字和较粗糙的沥青如何改变清晰度。"],
+["街道 · 低配与标准","street-K1","street-after","单灯 K1","双灯 K2","低配档优先给招牌投影保留位置，可能漏掉同一地块内的车灯或霓虹。"],
+["广告墙 · 低配与标准","wall-K1","wall-after","单灯 K1","双灯 K2","K1 每个地块只能选一侧广告墙，边界附近可能丢失图案。"],
+["原版场景与新版","original","street-after","V1 原始素材","V2 新素材","此项同时替换招牌几何并调整远处道路分块。仅比较光照时请使用街道全景。"]
+];
+const el=id=>document.getElementById(id);
+const scene=el("scene"), range=el("wipe"), frame=el("frame");
+views.forEach((v,i)=>scene.add(new Option(v[0],i)));
+function show(){
+ const [name,l,r,a,b,text]=views[+scene.value];
+ el("left").src=el("openL").href=l+".png";
+ el("right").src=el("openR").href=r+".png";
+ el("openL").textContent="左 · "+a;
+ el("openR").textContent="右 · "+b;
+ el("left").alt=name+" / "+a;
+ el("right").alt=name+" / "+b;
+ el("caption").textContent=text;
+}
+function wipe(p){
+ range.value=Math.max(0,Math.min(100,Math.round(p)));
+ const x=+range.value;
+ el("left").style.clipPath="inset(0 "+(100-x)+"% 0 0)";
+ el("rule").style.left=x+"%";
+ el("rule").hidden=x===0||x===100;
+ range.setAttribute("aria-valuetext","左图 "+x+"%");
+ document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(x===+b.dataset.at)));
+}
+function scrub(e){
+ const box=frame.getBoundingClientRect();
+ wipe(100*(e.clientX-box.left)/box.width);
+}
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);scrub(e)};
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))scrub(e)};
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>wipe(+b.dataset.at));
+range.oninput=()=>wipe(+range.value);
+scene.onchange=show;
+show();wipe(50);
+</script>
+</body>
+</html>

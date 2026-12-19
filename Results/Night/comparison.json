@@ -1,0 +1,986 @@
+{
+  "frame_origin": 0,
+  "fps": 24,
+  "frames": 288,
+  "cuts": [
+    72,
+    144,
+    216
+  ],
+  "box": "source pixels, excl. right/bottom",
+  "cell_size": 8,
+  "units": "full-range 8-bit Y/Cb/Cr; mass sums absolute envelope residuals",
+  "min_change": 10,
+  "min_cells_and_mass": {
+    "step": [
+      6,
+      140
+    ],
+    "pulse": [
+      4,
+      80
+    ]
+  },
+  "min_change_to_drift": 2,
+  "motion_search_pixels": 32,
+  "interpretation": "Review candidates only. Fast occlusion may trigger detections. Small, textured or gradual changes may be missed.",
+  "clips": [
+    {
+      "file": "Results\\Night\\Night-V5.mp4",
+      "regions": 39,
+      "flagged_frames": 34,
+      "counts": {
+        "step": 38,
+        "pulse": 1
+      },
+      "total_mass": 82230,
+      "events": [
+        {
+          "frame": 110,
+          "seconds": 4.5833,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            0,
+            120,
+            688
+          ],
+          "cells": 1149,
+          "mass": 41158,
+          "before": 15.31,
+          "change": 41.07,
+          "drift": 0.7,
+          "second": {
+            "before": 15.32,
+            "change": 1.44,
+            "drift": 2.73
+          }
+        },
+        {
+          "frame": 127,
+          "seconds": 5.2917,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            224,
+            0,
+            280,
+            720
+          ],
+          "cells": 481,
+          "mass": 7652,
+          "before": 137.2,
+          "change": 17.76,
+          "drift": 1.56,
+          "second": {
+            "before": 137.23,
+            "change": 1.02,
+            "drift": 2.4
+          }
+        },
+        {
+          "frame": 127,
+          "seconds": 5.2917,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            296,
+            0,
+            344,
+            720
+          ],
+          "cells": 298,
+          "mass": 7375,
+          "before": 46.57,
+          "change": 33.64,
+          "drift": 10.26,
+          "second": {
+            "before": 46.55,
+            "change": 8.93,
+            "drift": 16.63
+          }
+        },
+        {
+          "frame": 117,
+          "seconds": 4.875,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            0,
+            32,
+            216
+          ],
+          "cells": 101,
+          "mass": 2843,
+          "before": 88.39,
+          "change": -42.14,
+          "drift": 16.6,
+          "second": {
+            "before": 19.02,
+            "change": 1.04,
+            "drift": 0.88
+          }
+        },
+        {
+          "frame": 270,
+          "seconds": 11.25,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1088,
+            616,
+            1256,
+            720
+          ],
+          "cells": 93,
+          "mass": 2078,
+          "before": 51.94,
+          "change": -34.97,
+          "drift": 0.16,
+          "second": {
+            "before": 51.44,
+            "change": -1.05,
+            "drift": 1.85
+          }
+        },
+        {
+          "frame": 260,
+          "seconds": 10.8333,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1128,
+            616,
+            1280,
+            720
+          ],
+          "cells": 95,
+          "mass": 1796,
+          "before": 16.94,
+          "change": 31.08,
+          "drift": 0.47,
+          "second": {
+            "before": 47.22,
+            "change": 0.77,
+            "drift": 2.01
+          }
+        },
+        {
+          "frame": 111,
+          "seconds": 4.625,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            560,
+            528,
+            672,
+            568
+          ],
+          "cells": 49,
+          "mass": 1666,
+          "before": 51.86,
+          "change": 66.14,
+          "drift": 1.43,
+          "second": {
+            "before": 51.82,
+            "change": -0.22,
+            "drift": 0.18
+          }
+        },
+        {
+          "frame": 238,
+          "seconds": 9.9167,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            488,
+            424,
+            544,
+            536
+          ],
+          "cells": 85,
+          "mass": 1604,
+          "before": 157.28,
+          "change": -34.41,
+          "drift": 0.75,
+          "second": {
+            "before": 156.99,
+            "change": -0.44,
+            "drift": 1.06
+          }
+        },
+        {
+          "frame": 106,
+          "seconds": 4.4167,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            48,
+            648,
+            176,
+            720
+          ],
+          "cells": 73,
+          "mass": 1598,
+          "before": 31.67,
+          "change": 24.78,
+          "drift": 0.81,
+          "second": {
+            "before": 31.68,
+            "change": 0.42,
+            "drift": 3.92
+          }
+        },
+        {
+          "frame": 274,
+          "seconds": 11.4167,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            368,
+            496,
+            440,
+            552
+          ],
+          "cells": 45,
+          "mass": 1520,
+          "before": 48.47,
+          "change": 82.8,
+          "drift": 4.47,
+          "second": {
+            "before": 59.04,
+            "change": 14.0,
+            "drift": 16.84
+          }
+        },
+        {
+          "frame": 258,
+          "seconds": 10.75,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            376,
+            464,
+            464,
+            512
+          ],
+          "cells": 44,
+          "mass": 1245,
+          "before": 48.61,
+          "change": 72.55,
+          "drift": 8.66,
+          "second": {
+            "before": 45.27,
+            "change": 1.75,
+            "drift": 5.09
+          }
+        },
+        {
+          "frame": 229,
+          "seconds": 9.5417,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            0,
+            64,
+            16
+          ],
+          "cells": 16,
+          "mass": 1172,
+          "before": 9.75,
+          "change": 117.88,
+          "drift": 3.38,
+          "second": {
+            "before": 10.12,
+            "change": 12.25,
+            "drift": 21.5
+          }
+        },
+        {
+          "frame": 262,
+          "seconds": 10.9167,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            376,
+            472,
+            464,
+            520
+          ],
+          "cells": 37,
+          "mass": 1089,
+          "before": 116.76,
+          "change": -67.16,
+          "drift": 8.32,
+          "second": {
+            "before": 43.32,
+            "change": 1.62,
+            "drift": 2.0
+          }
+        },
+        {
+          "frame": 244,
+          "seconds": 10.1667,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            904,
+            392,
+            984,
+            432
+          ],
+          "cells": 29,
+          "mass": 875,
+          "before": 132.9,
+          "change": 65.41,
+          "drift": 7.62,
+          "second": {
+            "before": 203.34,
+            "change": -4.21,
+            "drift": 7.79
+          }
+        },
+        {
+          "frame": 256,
+          "seconds": 10.6667,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            480,
+            472,
+            528,
+            560
+          ],
+          "cells": 46,
+          "mass": 870,
+          "before": 123.22,
+          "change": 34.72,
+          "drift": 0.43,
+          "second": {
+            "before": 153.5,
+            "change": 0.76,
+            "drift": 0.65
+          }
+        },
+        {
+          "frame": 242,
+          "seconds": 10.0833,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            920,
+            392,
+            1000,
+            424
+          ],
+          "cells": 27,
+          "mass": 853,
+          "before": 199.56,
+          "change": -65.52,
+          "drift": 6.0,
+          "second": {
+            "before": 199.85,
+            "change": -8.59,
+            "drift": 8.15
+          }
+        },
+        {
+          "frame": 238,
+          "seconds": 9.9167,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            544,
+            416,
+            632,
+            464
+          ],
+          "cells": 39,
+          "mass": 851,
+          "before": 40.05,
+          "change": 54.13,
+          "drift": 9.28,
+          "second": {
+            "before": 39.92,
+            "change": 2.15,
+            "drift": 4.49
+          }
+        },
+        {
+          "frame": 245,
+          "seconds": 10.2083,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            64,
+            584,
+            208,
+            720
+          ],
+          "cells": 47,
+          "mass": 672,
+          "before": 46.85,
+          "change": -25.55,
+          "drift": 2.21,
+          "second": {
+            "before": 45.94,
+            "change": -0.28,
+            "drift": 3.06
+          }
+        },
+        {
+          "frame": 215,
+          "seconds": 8.9583,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            504,
+            32,
+            544
+          ],
+          "cells": 14,
+          "mass": 485,
+          "before": 143.07,
+          "change": -97.36,
+          "drift": 12.21,
+          "second": {
+            "before": 146.57,
+            "change": -98.43,
+            "drift": 14.64
+          }
+        },
+        {
+          "frame": 233,
+          "seconds": 9.7083,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1168,
+            0,
+            1280,
+            48
+          ],
+          "cells": 28,
+          "mass": 467,
+          "before": 140.64,
+          "change": 55.96,
+          "drift": 9.75,
+          "second": {
+            "before": 140.57,
+            "change": -1.36,
+            "drift": 3.54
+          }
+        },
+        {
+          "frame": 225,
+          "seconds": 9.375,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            488,
+            360,
+            544,
+            400
+          ],
+          "cells": 22,
+          "mass": 436,
+          "before": 162.91,
+          "change": -35.14,
+          "drift": 0.36,
+          "second": {
+            "before": 156.18,
+            "change": -3.09,
+            "drift": 3.36
+          }
+        },
+        {
+          "frame": 180,
+          "seconds": 7.5,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1000,
+            528,
+            1080,
+            624
+          ],
+          "cells": 19,
+          "mass": 393,
+          "before": 81.74,
+          "change": -51.37,
+          "drift": 4.42,
+          "second": {
+            "before": 81.79,
+            "change": -4.42,
+            "drift": 4.63
+          }
+        },
+        {
+          "frame": 139,
+          "seconds": 5.7917,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            352,
+            440,
+            384,
+            456
+          ],
+          "cells": 7,
+          "mass": 322,
+          "before": 72.14,
+          "change": 108.86,
+          "drift": 2.86,
+          "second": {
+            "before": 72.43,
+            "change": 0.0,
+            "drift": 2.71
+          }
+        },
+        {
+          "frame": 268,
+          "seconds": 11.1667,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1200,
+            136,
+            1256,
+            168
+          ],
+          "cells": 14,
+          "mass": 300,
+          "before": 44.07,
+          "change": 66.21,
+          "drift": 8.57,
+          "second": {
+            "before": 43.93,
+            "change": -3.64,
+            "drift": 2.64
+          }
+        },
+        {
+          "frame": 142,
+          "seconds": 5.9167,
+          "shot": 2,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1152,
+            536,
+            1192,
+            560
+          ],
+          "cells": 10,
+          "mass": 270,
+          "before": 105.5,
+          "change": 55.9,
+          "drift": 0.7,
+          "second": {
+            "before": 105.7,
+            "change": 13.2,
+            "drift": 10.7
+          }
+        },
+        {
+          "frame": 161,
+          "seconds": 6.7083,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1216,
+            112,
+            1256,
+            136
+          ],
+          "cells": 8,
+          "mass": 255,
+          "before": 33.88,
+          "change": 112.5,
+          "drift": 0.62,
+          "second": {
+            "before": 33.75,
+            "change": 0.5,
+            "drift": 0.62
+          }
+        },
+        {
+          "frame": 226,
+          "seconds": 9.4167,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            408,
+            608,
+            464,
+            688
+          ],
+          "cells": 20,
+          "mass": 252,
+          "before": 117.25,
+          "change": 27.4,
+          "drift": 4.5,
+          "second": {
+            "before": 117.15,
+            "change": 0.3,
+            "drift": 0.85
+          }
+        },
+        {
+          "frame": 237,
+          "seconds": 9.875,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            88,
+            24,
+            144
+          ],
+          "cells": 17,
+          "mass": 245,
+          "before": 34.65,
+          "change": 18.71,
+          "drift": 0.29,
+          "second": {
+            "before": 34.71,
+            "change": 0.88,
+            "drift": 0.41
+          }
+        },
+        {
+          "frame": 260,
+          "seconds": 10.8333,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1200,
+            568,
+            1248,
+            592
+          ],
+          "cells": 13,
+          "mass": 227,
+          "before": 167.15,
+          "change": -41.69,
+          "drift": 0.23,
+          "second": {
+            "before": 125.46,
+            "change": -0.31,
+            "drift": 0.23
+          }
+        },
+        {
+          "frame": 259,
+          "seconds": 10.7917,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            128,
+            112,
+            200,
+            144
+          ],
+          "cells": 12,
+          "mass": 213,
+          "before": 124.75,
+          "change": -54.42,
+          "drift": 13.17,
+          "second": {
+            "before": 124.83,
+            "change": -4.58,
+            "drift": 5.75
+          }
+        },
+        {
+          "frame": 252,
+          "seconds": 10.5,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1256,
+            528,
+            1280,
+            560
+          ],
+          "cells": 11,
+          "mass": 200,
+          "before": 157.73,
+          "change": -32.82,
+          "drift": 14.27,
+          "second": {
+            "before": 146.73,
+            "change": 13.18,
+            "drift": 9.73
+          }
+        },
+        {
+          "frame": 7,
+          "seconds": 0.2917,
+          "shot": 1,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            96,
+            24,
+            160
+          ],
+          "cells": 14,
+          "mass": 182,
+          "before": 32.36,
+          "change": 40.36,
+          "drift": 1.71,
+          "second": {
+            "before": 32.29,
+            "change": 0.14,
+            "drift": 0.07
+          }
+        },
+        {
+          "frame": 180,
+          "seconds": 7.5,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            1096,
+            648,
+            1152,
+            720
+          ],
+          "cells": 14,
+          "mass": 177,
+          "before": 41.71,
+          "change": -14.5,
+          "drift": 0.21,
+          "second": {
+            "before": 41.5,
+            "change": 0.5,
+            "drift": 0.14
+          }
+        },
+        {
+          "frame": 255,
+          "seconds": 10.625,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            352,
+            672,
+            408,
+            696
+          ],
+          "cells": 8,
+          "mass": 172,
+          "before": 177.38,
+          "change": -92.88,
+          "drift": 23.25,
+          "second": {
+            "before": 160.38,
+            "change": -53.12,
+            "drift": 38.75
+          }
+        },
+        {
+          "frame": 255,
+          "seconds": 10.625,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            488,
+            560,
+            520,
+            584
+          ],
+          "cells": 9,
+          "mass": 166,
+          "before": 26.56,
+          "change": 45.0,
+          "drift": 4.67,
+          "second": {
+            "before": 26.22,
+            "change": 0.0,
+            "drift": 0.22
+          }
+        },
+        {
+          "frame": 207,
+          "seconds": 8.625,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1032,
+            632,
+            1064,
+            664
+          ],
+          "cells": 10,
+          "mass": 160,
+          "before": 133.2,
+          "change": 37.0,
+          "drift": 0.5,
+          "second": {
+            "before": 171.1,
+            "change": -0.7,
+            "drift": 0.5
+          }
+        },
+        {
+          "frame": 217,
+          "seconds": 9.0417,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            88,
+            200,
+            112,
+            256
+          ],
+          "cells": 11,
+          "mass": 154,
+          "before": 152.18,
+          "change": -17.18,
+          "drift": 0,
+          "second": {
+            "before": 152.09,
+            "change": -3.18,
+            "drift": 3.18
+          }
+        },
+        {
+          "frame": 66,
+          "seconds": 2.75,
+          "shot": 1,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            24,
+            264,
+            48,
+            304
+          ],
+          "cells": 12,
+          "mass": 144,
+          "before": 55.92,
+          "change": -17.83,
+          "drift": 0.33,
+          "second": {
+            "before": 55.83,
+            "change": -0.42,
+            "drift": 0.17
+          }
+        },
+        {
+          "frame": 248,
+          "seconds": 10.3333,
+          "shot": 4,
+          "kind": "pulse",
+          "channel": "Cr",
+          "box": [
+            328,
+            704,
+            352,
+            720
+          ],
+          "cells": 4,
+          "mass": 93,
+          "before": 42.5,
+          "change": 59.0,
+          "drift": 2.25,
+          "second": {
+            "before": 63.0,
+            "change": 37.5,
+            "drift": 19.0
+          }
+        }
+      ]
+    },
+    {
+      "file": "Results\\Night\\Night.mp4",
+      "regions": 2,
+      "flagged_frames": 2,
+      "counts": {
+        "step": 2,
+        "pulse": 0
+      },
+      "total_mass": 870,
+      "events": [
+        {
+          "frame": 215,
+          "seconds": 8.9583,
+          "shot": 3,
+          "kind": "step",
+          "channel": "Y",
+          "box": [
+            0,
+            504,
+            32,
+            544
+          ],
+          "cells": 14,
+          "mass": 457,
+          "before": 146.57,
+          "change": -98.43,
+          "drift": 14.64
+        },
+        {
+          "frame": 256,
+          "seconds": 10.6667,
+          "shot": 4,
+          "kind": "step",
+          "channel": "Cr",
+          "box": [
+            1256,
+            0,
+            1280,
+            72
+          ],
+          "cells": 20,
+          "mass": 413,
+          "before": 124.85,
+          "change": 52.25,
+          "drift": 21.65
+        }
+      ]
+    }
+  ]
+}

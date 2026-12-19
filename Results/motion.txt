@@ -1,0 +1,3 @@
+90 updates, 91937 receiver transitions, K=2
+bonus=0% new_ids=1138 occupied_slots=179589
+bonus=12% new_ids=978 occupied_slots=179589

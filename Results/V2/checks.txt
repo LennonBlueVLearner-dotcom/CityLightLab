@@ -1,0 +1,5 @@
+CityLight tests: 69 checks, 0 failures (2027 blocks, 64 lights)
+V2 street: blocks=1926 lamps=64 paved=178 blockers=48
+K=1 mirror points with selected proxy: 496/512
+K=2 mirror points with selected proxy: 510/512
+Upgrade: 79 checks, 0 failures

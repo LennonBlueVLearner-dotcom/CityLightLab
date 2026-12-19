@@ -1,0 +1,4 @@
+ps_5_0 / K=0, 3464 bytes, 3 sample_l; Approximately 81 instruction slots used
+ps_5_0 / K=1, 11148 bytes, 7 sample_l; Approximately 329 instruction slots used
+ps_5_0 / K=2, 15684 bytes, 10 sample_l; Approximately 478 instruction slots used
+ps_5_0 / K=4, 24880 bytes, 16 sample_l; Approximately 786 instruction slots used

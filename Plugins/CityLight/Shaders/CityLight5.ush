@@ -1,0 +1,16 @@
+// Dedicated luminous pass for the Night district. CL_QUALITY and CL_SLOT_COUNT
+// are zero. The receivers use the unchanged V4 material and visibility buffers.
+float2 uv=(floor(Row+.5)*float2(16,1)+.5)*float2(1./1024.,1./64.);
+float2 du=float2(1./1024.,0);
+float4 meta=Texture2DSampleLevel(Table,TableSampler,uv,0);
+float3 colorCL=meta.rgb;
+float day=saturate(Climate.x);
+[branch] if(meta.w>=16) {
+    float3 rel=P-Texture2DSampleLevel(Table,TableSampler,uv+du,0).xyz;
+    float3 R=Texture2DSampleLevel(Table,TableSampler,uv+du*2,0).xyz;
+    float3 U=Texture2DSampleLevel(Table,TableSampler,uv+du*3,0).xyz;
+    float3 q=f.posterUV(meta.w-16,.5+dot(rel,R),.5-dot(rel,U));
+    colorCL*=Texture2DSampleLevel(Posters,PostersSampler,q.xy,0).rgb;
+} else if(meta.w==7) colorCL=f.facadeAt(P,N,colorCL,day);
+else if(meta.w==6) return f.compressCL(f.nightSky(-f.unit3(Eye),day),Climate.z);
+return f.compressCL(f.haze(colorCL,P-Cam,day),Climate.z);

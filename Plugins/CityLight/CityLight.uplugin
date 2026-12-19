@@ -1,0 +1,11 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1.0",
+    "FriendlyName": "CityLight",
+    "Description": "Reflection-aware local light selection for opaque mobile materials.",
+    "Category": "Rendering",
+    "CanContainContent": false,
+    "IsBetaVersion": true,
+    "Modules": [ { "Name": "CityLight", "Type": "Runtime", "LoadingPhase": "Default" } ]
+}

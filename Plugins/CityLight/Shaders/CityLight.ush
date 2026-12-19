@@ -1,0 +1,64 @@
+// Body of an Unreal Material Custom expression. CL_SLOT_COUNT is a build-time literal.
+// The editor tool prepends an instance 'f' of the shared CLShade.inl functions.
+float2 uv = (floor(Row + 0.5) * float2(16,1) + 0.5) * float2(1.0/1024.0,1.0/64.0);
+float2 du = float2(1.0/1024.0,0.0);
+float4 meta = Texture2DSampleLevel(Table,TableSampler,uv,0);
+float day = saturate(Climate.x);
+float wet = saturate(Climate.y);
+float3 Vcl = f.unit3(Eye);
+float3 colorCL = meta.rgb;
+#if CL_SLOT_COUNT > 0
+bool pavingCL=meta.w>=8;
+meta.w-=pavingCL?8.0:0.0;
+float3 m = f.finishAt(P,meta.w,wet);
+float3 nCL = f.normalAt(P,N,meta.w,wet);
+float3 albedo = f.pigment(P,meta.rgb,meta.w);
+float3 diff = albedo*m.z;
+float3 fres = f.fresnelTint(m,albedo,dot(nCL,Vcl));
+float3 rayCL = f.mirrorDir(nCL,Vcl);
+float4 aux=Texture2DSampleLevel(Table,TableSampler,uv+du,0);
+float2 coordCL=saturate((P.xy-aux.xy)*aux.zw+.5);
+float4 fieldCL=aux;
+[branch] if(pavingCL)
+    fieldCL=Texture2DSampleLevel(Paving,PavingSampler,(float2(P.x*.5+2.5,P.y+8.5))/float2(35,17),0);
+colorCL = f.environmentLit(nCL,rayCL,m,fres,diff,day,fieldCL.a) + diff*fieldCL.rgb;
+float4 posterCL=0;
+[unroll] for(int slotCL=0; slotCL<CL_SLOT_COUNT; ++slotCL) {
+    float2 u = uv + du*(2+3*slotCL);
+    float4 pr = Texture2DSampleLevel(Table,TableSampler,u,0);
+    float4 ar = Texture2DSampleLevel(Table,TableSampler,u+du,0);
+    float4 energyCL = Texture2DSampleLevel(Table,TableSampler,u+2*du,0);
+    float3 deltaCL = pr.xyz-P;
+    float visibleCL=1;
+    [branch] if(pavingCL && energyCL.w!=15)
+        visibleCL=f.sharedWeight(energyCL.w,coordCL.x,coordCL.y);
+    float tailCL=1;
+    [branch] if(pr.w<0){
+        float3 hitCL=f.panelPoint(deltaCL,lerp(f.mirrorDir(N,Vcl),rayCL,.105),ar.x,ar.z);
+        float detailCL=f.detailWeight(m.x);
+        // A display is never a spot cone. Use just the radial window.
+        float wCL=hitCL.z*detailCL*visibleCL*max(energyCL.r,max(energyCL.g,energyCL.b))*
+                  f.sq(saturate(1-dot(deltaCL,deltaCL)/max(.01,ar.w*ar.w)))*2.55;
+        if(wCL>posterCL.z) posterCL=float4(hitCL.xy,wCL,-pr.w-1);
+        tailCL=1-detailCL*.84;
+        float halfHeightCL=ar.z*(pr.w<=-17.0?3.2/6.82:.463);
+        pr.w=ar.y;
+        ar.xyz=float3(0,0,halfHeightCL);
+    }
+    float lambert = pavingCL?0:f.diffuseAt(deltaCL,nCL,ar.xyz,ar.w);
+    float highlightCL = f.specAt(deltaCL,nCL,rayCL,m.x,ar.xyz,pr.w,ar.w);
+    colorCL += energyCL.rgb*(diff*lambert + fres*(highlightCL*tailCL*visibleCL));
+}
+[branch] if(posterCL.z>0) {
+    float3 resolvedCL=f.posterUV(posterCL.w,posterCL.x,posterCL.y);
+    colorCL+=fres*posterCL.z*Texture2DSampleLevel(Posters,PostersSampler,resolvedCL.xy,0).rgb;
+}
+#else
+if(meta.w>=16){
+    float4 bounds=Texture2DSampleLevel(Table,TableSampler,uv+du,0);
+    float3 chart=f.posterUV(meta.w-16,.5+(P.y-bounds.x)/bounds.z,.5-(P.z-bounds.y)/bounds.w);
+    colorCL*=Texture2DSampleLevel(Posters,PostersSampler,chart.xy,0).rgb;
+} else
+if(meta.w>5.5) return f.compressCL(f.skyAt(-Vcl,day), Climate.z);
+#endif
+return f.compressCL(f.haze(colorCL,P-Cam,day),Climate.z);

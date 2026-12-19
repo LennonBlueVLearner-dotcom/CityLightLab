@@ -1,0 +1,9 @@
+poses=864 samples=7776 max_uv_error=0.00000030
+K4 packed projection, four simultaneous layers at 1311 sample points
+rail flags=7 covered=15514 open=192104 leak=0.996797 open_visibility=0.995735
+rail flags=63 covered=15514 open=192104 leak=0.181980 open_visibility=0.977321
+rail flags=127 covered=15514 open=192104 leak=0.181830 open_visibility=0.976668
+overlap flags=7 two_active=0/3304
+overlap flags=63 two_active=3304/3304
+overlap flags=127 two_active=3304/3304
+V3: 893 checks, 0 failures

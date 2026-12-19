@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星川夜市 · CityLight</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f3f6ff;--dim:#9eaac1;--mint:#75f6f4;--edge:#283049}
+body{margin:0;background:#080b14;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft Yahei",sans-serif}
+main{max-width:1740px;width:min(96%,max(920px,158vh));margin:auto;padding:20px 12px 36px}
+header,nav,.row,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,footer{justify-content:space-between}
+h1{font-weight:650;letter-spacing:.08em;font-size:22px;margin:0;display:flex;gap:12px;align-items:center}
+svg{width:32px;height:32px}
+.brand{font:11px/1.45 ui-monospace,Consolas,monospace;color:var(--dim);letter-spacing:.17em;border-left:1px solid var(--edge);padding-left:14px}
+button,a{color:inherit;text-underline-offset:5px}
+button{font:inherit;font-size:14px;min-height:42px;padding:8px 16px;border:1px solid transparent;background:none;color:#b9c3da;cursor:pointer;border-radius:6px}
+button:hover{background:#151f35}
+button[aria-pressed=true]{color:var(--mint);border-color:#41686e;background:#10242f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+figure{position:relative;overflow:hidden;margin:16px 0 12px;aspect-ratio:16/9;background:#111622;border-radius:8px;isolation:isolate}
+figure img,figure video{position:absolute;width:100%;height:100%;inset:0;display:block;pointer-events:none;user-select:none}
+figure video{pointer-events:auto}
+[hidden]{display:none!important}
+figure.compare{cursor:ew-resize;touch-action:pan-y}
+#divider{position:absolute;inset:0 auto 0 50%;width:2px;transform:translateX(-1px);background:#fafafa;box-shadow:0 0 6px #132338}
+#divider:after{content:'‹  ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:pre;width:38px;text-align:center;line-height:38px;background:#0a132bee;border:1px solid #fff;border-radius:50%;font-size:18px}
+h2{font-size:18px;font-weight:550;letter-spacing:.04em;margin:0}
+#num{font:13px Consolas,monospace;color:var(--mint);margin-right:12px}
+.row a{color:var(--mint);font-size:14px}
+#desc{margin:4px 0 16px;color:#b8c2d9;font-size:14px}
+#filmstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+#filmstrip button{padding:3px;min-width:0;text-align:left;border-radius:6px;color:#adbbd0;line-height:1.3}
+#filmstrip button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#filmstrip img{display:block;width:100%;border-radius:4px;aspect-ratio:16/9}
+#filmstrip span{display:block;padding:7px 4px;font-size:13px}
+#handle{width:100%;margin:0;height:32px;accent-color:var(--mint)}
+#compareButtons{display:flex;gap:4px;flex-wrap:wrap}
+#leftLabel,#rightLabel{font-size:14px}
+footer{gap:16px;border-top:1px solid var(--edge);padding-top:16px;color:var(--dim);font-size:13px;margin-top:24px}
+footer a{color:#b9d8ed}
+@media(max-width:760px){
+main{width:100%;padding:12px}h1{font-size:20px}nav{gap:4px}button{padding:7px 12px;min-height:44px}#filmstrip{grid-template-columns:repeat(4,1fr);gap:4px}#filmstrip span{font-size:12px}h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 33 20 7h7L15 33z" fill="#6ce7ec"/><path d="m21 33 8-17h6l-8 17z" fill="#ff6dba"/><path d="m4 24 8-17h4L8 24z" fill="#937ef6"/></svg>星川夜市<span class="brand">CITYLIGHT<br>NIGHT 06</span></h1>
+<nav aria-label="预览类型"><button id="motion">修复版漫游</button><button id="replay">慢放对比</button><button id="photos">高清机位</button><button id="split">材质对照</button></nav>
+</header>
+<figure id="stage">
+<img id="right" src="avenue.png" alt="星川夜市全景">
+<img id="left" hidden alt="左图">
+<div id="divider" hidden></div>
+<video id="video" controls playsinline hidden preload="metadata" poster="avenue.png" src="Night.mp4"></video>
+</figure>
+<div id="bar" hidden><div class="row"><span id="leftLabel"></span><span id="rightLabel"></span></div>
+<input type="range" min="0" max="100" value="50" id="handle" aria-label="左图比例"></div>
+<div class="row"><h2 aria-live="polite"><span id="num"></span><span id="name"></span></h2><a id="original" href="avenue.png">打开原图 ↗</a></div>
+<p id="desc"></p>
+<div id="filmstrip" aria-label="切换机位"></div>
+<div id="compareButtons" hidden aria-label="选择对照"></div>
+<footer><span>同一套三维场景与 V4 反射算法 · C++ 离线渲染 · 高清机位与短片另加接触阴影、雨丝、雾、泛光和调色</span>
+<span><a href="Night-V5.mp4">V5 原片</a>　<a href="stability.txt">稳定性检查</a>　<a href="comparison.json">成片检测</a>　<a href="checks.txt">场景检查</a>　<a href="gpu_check.csv">水线检查</a>　<a href="hlsl.txt">着色器检查</a></span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const views=[
+ ['avenue','双环大道','星川灯箱与日落招牌分列街道两侧。视线穿过高架桥，远处的双环塔正好框住月亮。'],
+ ['puddles','低机位积水','水边的沥青切断了多彩倒影。红色尾灯与蓝绿色招牌在同一片水面上交汇。'],
+ ['crossing','斑马线','看对向车灯怎样掠过水面，以及店铺的色光怎样落在车门和轮毂上。'],
+ ['coupe','尾翼与伞沿','分段尾灯、挡风玻璃和金属散热片。沿右侧人行道还能看到带发光伞沿的行人。'],
+ ['skyline','环塔月升','抬头观察塔楼的错层轮廓、窗格亮度、悬挑平台和架空管线。'],
+ ['market','夜食街','暖色灯笼照亮柜台和酒架。摊位前的大理石铺装也使用 V4 的局部积水材质。'],
+ ['rail','高架线','从上层街廊俯瞰车流和轨道。相同的路面水渍在不同视角下接收不同招牌的倒影。']
+];
+const pairs=[
+ ['dry','wet','干燥地面','高水位','相同的广告、机位和曝光。干地仍然接受照明，只有积水处保留广告倒影。'],
+ ['patches','wet','局部积水','高水位','湿度从 0.65 升至 1，水坑沿低洼处扩大。'],
+ ['coverage','wet','积水分布','实际着色','青色表示积水，棕色表示潮湿，深灰表示干地，黑色为其他物体。'],
+ ['direct','avenue','直接着色','离线镜头效果','左边是共享着色函数的直接输出。右边在同一机位增加接触阴影、雨丝、雾、泛光和调色。']
+];
+let mode='photos',index=0,pair=0;
+function note(n,title,body,src){
+ $('num').textContent=n;$('name').textContent=title;$('desc').textContent=body;
+ $('original').href=src;$('original').textContent=src.endsWith('.mp4')?'打开视频 ↗':'打开原图 ↗';
+}
+function setSplit(x){
+ x=Math.min(100,Math.max(0,Math.round(x)));
+ $('handle').value=x;$('left').style.clipPath='inset(0 '+(100-x)+'% 0 0)';
+ $('divider').style.left=x+'%';$('divider').hidden=mode!=='split'||x===0||x===100;
+}
+function choose(next){
+ mode=next;
+ for(const id of ['motion','replay','photos','split']) $(id).setAttribute('aria-pressed',String(id===mode));
+ const split=mode==='split', replay=mode==='replay', movie=mode==='motion'||replay;
+ $('left').hidden=$('bar').hidden=$('compareButtons').hidden=!split;
+ $('video').hidden=!movie;$('filmstrip').hidden=mode!=='photos';$('right').hidden=movie;
+ $('stage').classList.toggle('compare',split);$('divider').hidden=!split;
+ if(movie){
+   const src=replay?'Before-After.mp4':'Night.mp4';
+   if($('video').getAttribute('src')!==src) $('video').src=src;
+   if(replay) note('V5 / V6','同帧慢放对比','左侧为旧版，右侧为修复版。以三分之一速度观察夜市立柱、红色尾灯和迎面车灯的倒影。',src);
+   else note('00:12','雨夜漫游 · V6','1280 × 720 · 24 帧 / 秒 · 四段运镜 · 无声。三个切镜分别在 3、6、9 秒。',src);
+   $('video').play().catch(()=>{});return;
+ }
+ $('video').pause();
+ if(split){
+    const [l,r,a,b,d]=pairs[pair];
+    $('left').src=l+'.png';$('right').src=r+'.png';
+    $('left').alt=a;$('right').alt=b;
+    $('leftLabel').textContent='左 · '+a;$('rightLabel').textContent='右 · '+b;
+    setSplit(+$('handle').value);
+    note('A / B',a+'　/　'+b,d,r+'.png');
+ }else{
+    const [key,title,body]=views[index];
+    $('right').src=key+'.png';$('right').alt=title;
+    note('0'+(index+1)+' / 07',title,body,key+'.png');
+ }
+ Array.from($('filmstrip').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(index===i)));
+ Array.from($('compareButtons').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(pair===i)));
+}
+views.forEach(([key,title],i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<img src="'+key+'.png" alt=""><span>'+title+'</span>';
+ b.onclick=()=>{index=i;choose('photos')};$('filmstrip').appendChild(b);
+});
+['干湿对照','水位变化','积水边界','镜头效果'].forEach((s,i)=>{
+ const b=document.createElement('button');b.textContent=s;
+ b.onclick=()=>{pair=i;choose('split')};$('compareButtons').appendChild(b);
+});
+for(const key of ['motion','replay','photos','split']) $(key).onclick=()=>choose(key);
+$('handle').oninput=e=>setSplit(+e.target.value);
+function drag(e){
+ const b=$('stage').getBoundingClientRect();
+ setSplit((e.clientX-b.left)*100/b.width);
+}
+$('stage').onpointerdown=e=>{if(mode==='split'){$('stage').setPointerCapture(e.pointerId);drag(e)}};
+$('stage').onpointermove=e=>{if(mode==='split'&&$('stage').hasPointerCapture(e.pointerId))drag(e)};
+document.addEventListener('keydown',e=>{
+ if(mode!=='photos'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ index=(index+(e.key==='ArrowLeft'?-1:1)+views.length)%views.length;choose('photos');
+});
+choose('photos');
+</script>
+</body>
+</html>
