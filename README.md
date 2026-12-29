@@ -123,3 +123,7 @@ python3 Tools/render.py .work/street.png --exe .work/preview --policy 3 --k 2
 | --width、--ss | 宽度与每边采样数，默认 1280 和 2。V2 对照使用 1440 和 2，V1 主要图像使用 1600 和 3 |
 
 CPU 图像采用每个子像素的独立可见性测试、线性合成、软压缩和 sRGB 编码。每张图从空历史开始。这里的采样率仅用于离线观察，UE 工程没有启用同等级的超采样。
+
+## 许可
+
+本项目的原创代码、文档和示例采用 [MIT + NO CLAUDE 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。再分发时请保留版权声明和许可全文，遵守第 2 条对 Anthropic 等主体的限制。Unreal Engine、引擎资源和第三方内容仍受各自的许可条款约束。
